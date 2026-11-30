@@ -8,7 +8,6 @@ FTLI_W=10	# hint FTLI about Character width
 
 leader_key=SPACE
 
-rfilter0='\.sw.$'
 fzf_opt="-p 90% --cycle --reverse --info=inline --color=hl+:214,hl:214"
 FZF_LISTEN_COMMAND='fd -I -H -E ".git/"'
 
@@ -33,6 +32,8 @@ MD_DIR_RENDER='glow --pager -s dark'
 
 NCDU=gdu
 
+RESTIC_REPOSITORY="$HOME/nadim/restic-repo"
+
 # bind ftl selection	PT		kgen	"" ; kgen()    { printf '%s\n' "${bindings[@]}" | sort -h > ./key_bindings ; }
 
 declare -A marks=(
@@ -42,6 +43,7 @@ declare -A marks=(
 	[3]=$HOME/downloads/$
 	[4]=$HOME/downloads/images/$
 	[5]=$HOME/downloads/music/$
+	[9]=/mnt/nas/$
 	[B]=$HOME/nadim/bin/bash$
 	[C]=$HOME/nadim/config/$
 	[F]=$HOME/nadim/devel/repositories/ftl/$
@@ -175,6 +177,23 @@ local file="$(latest_changes 'f' "$1" | fzf-tmux $fzf_opt -w 60% -h 70% --ansi -
 [[ -f "$file" ]] && { cdir "$(dirname "$file")" "$(basename "$file")" ; } || list
 }
 
+bind ftl utils	"LEADER r N1"	show_network	"show network"
+show_network() { tmux popup -h 90% -w 90% -E -d "$PWD" "sudo /home/nadim/nadim/bin/rustnet" ;}
+
+bind ftl utils	"LEADER r NN"	show_netwatch	"show netwatch"
+show_netwatch() { tmux popup -h 90% -w 90% -E -d "$PWD" "sudo /home/nadim/.cargo/bin/netwatch" ;}
+
+bind ftl utils	"LEADER r C"	show_calender	"show calender"
+show_calender() { tmux popup -h 90% -w 90% -E -d "$PWD" "/home/nadim/go/bin/chroncal" ;}
+
+bind ftl utils	"LEADER r O"	show_orbits	"show orbits"
+show_orbits() { tmux popup -h 90% -w 90% -E -d "$PWD" "orrery" ;}
+
+# todo: somars in separate session
+
+# bind ftl utils	"LEADER r "	show_	"show "
+# show_() { tmux popup -h 90% -w 90% -E -d "$PWD" "" ;}
+
 bind ftl utils	"LEADER r w w"	show_weather	"show weather"
 show_weather() { tmux popup -h 90% -w 90% -E -d "$PWD" "linecast weather --location malmö" ;}
 
@@ -200,5 +219,13 @@ tmux popup -h 90% -w 90% -E -d "$PWD" \
 bind ftl utils	"LEADER c c"	cheatsheet_today	"cheatsheet todo_today" 'todo_today'
 cheatsheet_today() { tmux popup -h 90% -w 90% -E -d "$PWD" 'source ~/nadim/bin/bash/cx.sh ; c "'$1'"' ; }
 
+bind ftl utils	"LEADER r k"	run_konqueror	"run konqueror"
+run_konqueror() { konqueror --select "$n" ; }
+
+bind ftl ftl	"LEADER k"	show_key_sequence	"toggle display of key sequence"
+show_key_sequence=0
+show_key_sequence() { (( show_key_sequence ^= 1)) ; }
+
+#
 # vim: set filetype=bash:
 

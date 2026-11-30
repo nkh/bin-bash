@@ -1,45 +1,76 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-# latest_changes()
-# {
-# fd . --type ${1:-f} --changed-within ${2:-1month} | \
-# rg -v 'repositories|.git|perl_modules|web-scrapping|.precom' | \
-# perl -pe 's/\n/\0/' | xargs -0 ls -${1:-f} -h -l --color=always | \
-# tr -s ' ' | perl -F'\s+' -ane "print join(q[ ], @F[4..8]) .join(q[🚲], @F[9..\$#F]) . qq[\n]" | column -t | sed 's/🚲/ /g' | \
-# shorten $COLUMNS -e $(echo -e "...$RESET") | \
-# sort -k 3 -k 4 -h | less -XR
-# }
+iec_size()
+{
+    local n=$1
 
-latest_changes() {
-    local fd_type="${1:-f}"
-    local since="${2:-1month}"
+    if (( n >= (1<<40) )); then
+        REPLY="$((n>>40))T"
+    elif (( n >= (1<<30) )); then
+        REPLY="$((n>>30))G"
+    elif (( n >= (1<<20) )); then
+        REPLY="$((n>>20))M"
+    elif (( n >= (1<<10) )); then
+        REPLY="$((n>>10))K"
+    else
+        REPLY="${n}B"
+    fi
+}
 
-    fd . --type "$fd_type" --changed-within "$since" -0 |
-    rg --null-data -v 'repositories|\.git|perl_modules|web-scrapping|.precom' |
-    while IFS= read -r -d '' file; do
-        file=${file#./}
-        stat --printf '%s\t%Y\t%U\t%G\t%A\t%n\n' "$file"
-    done |
-    sort -k2,2n |
-    while IFS=$'\t' read -r size mtime owner group perm name; do
-        printf "${DARK_GREY}%4s${RESET} %4s " $(numfmt --to=iec "$size") $(age_from_epoch "$mtime")
-        lscolors "$name"
+age_from_epoch()
+{
+    local mtime=${1%.*}
+    local now=$2
+    local diff=$((now - mtime))
+
+    if ((diff < 60)); then
+        REPLY="${diff}s"
+    elif ((diff < 3600)); then
+        REPLY="$((diff/60))m"
+    elif ((diff < 86400)); then
+        REPLY="$((diff/3600))h"
+    else
+        REPLY="$((diff/86400))d"
+    fi
+}
+
+latest_changes()
+{
+    local type="${1:-f}"
+    local now=$(date +%s)
+
+    local meta=$(mktemp)
+    local names=$(mktemp)
+    local colors=$(mktemp)
+
+    find . \
+        \( \
+            -path '*/.git' -o \
+            -path '*/repositories' -o \
+            -path '*/perl_modules' -o \
+            -path '*/web-scrapping' -o \
+            -path '*/.precom' \
+        \) -prune -o \
+        -type "$type" \
+        -printf '%s\t%T@\t%P\n' |
+    sort -t $'\t' -k2,2n |
+    while IFS=$'\t' read -r size mtime file
+    do
+        iec_size "$size"
+        size_fmt=$REPLY
+
+        age_from_epoch "$mtime" "$now"
+        age_fmt=$REPLY
+
+        printf '%4s %4s\n' "$size_fmt" "$age_fmt" >> "$meta"
+        printf '%s\n' "$file" >> "$names"
     done
-    # |
-    # column -t |
-    # shorten "$COLUMNS" -e "...$RESET" |
-    # less -XR
+
+    <"$names" lscolors >"$colors"
+
+    paste "$meta" "$colors"
+
+    rm -f "$meta" "$names" "$colors"
 }
 
-age_from_epoch() {
-    local age diff=$(( $(date +%s) - $1 ))
-
-   { ((diff<60))    && age="${diff}s"; } \
-|| { ((diff<3600))  && age="$((diff/60))m"; } \
-|| { ((diff<86400)) && age="$((diff/3600))h"; } \
-||                     age="$((diff/86400))d"
-
-printf "%4s" "$age"
-}
-
-[[ "${BASH_SOURCE[0]}" = "${0}" ]] && latest_changes $@
+[[ ${BASH_SOURCE[0]} == "$0" ]] && latest_changes "$@"

@@ -1,0 +1,28 @@
+this seems to be going in a better direction but there are still errors
+
+* the counter freeze with a  weird 16000+/27000+ at start but we know it's 500000/500000, there's no need wait for fzf, even if we wanted to wait for the items to be in fzf the figure should be 'n/n' since the query is empty any item in fzf is also a matching item
+* typing a character in the search field now updated the matchning items in the widget, which is good
+* when only one character is in the search, the scrolling is a bit sluggish, is the timer so short so lots of cpu is used to do micro updates in the widget?
+* when there are two character in the search, after scrolling a few pages with the down arrow, the display suddenly get empty and it's not possible to scroll up
+* when there are 3 characters in the search, the display gets empty immediately, the counter sows more than a 1000 matches but not is displayed; removing a character from search fills the display again
+
+
+
+finish
+
+
+
+queries to fzf can be limited in scope, here's an example:
+
+
+
+curl 'localhost:6266?limit=1000&offset=0
+
+
+
+Are we using that to our advantage?
+
+
+
+The debounce timer gives the feeling of slugishness, we need to eliminate it completely, it is only used when modifying the query, we use it to not hammer fzf with requests but we could use the offset and query arguments to make small requests to fzf, alternatively ... we could kill the sub process that communicates with fzf (fzf may sees the broken pipe and stop the request) and start a new one.  even if it hammers fzf a bit, the query changes are not that many and it's better to let fzf handle multiple queries (hopefully in parallel) than make the widget feel very slow (400 ms is very slow to me).
+

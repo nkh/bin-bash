@@ -65,7 +65,7 @@ export FIGNORE="blib:_build:.git"
 
 export TERMCMD=tmux
 export BROWSER=google-chrome
-export MANPAGER="vim  -c 'set nospell' +MANPAGER -"
+export MANPAGER="vim  -c 'set nospell' -c 'call LessMode()' +MANPAGER -"
 export MANPATH="$MANPATH:/home/nadim/perl5/man"
 export PAGER="less -R"
 # export PAGER="vim -R -c 'set nospell' -c 'AnsiEsc' -"

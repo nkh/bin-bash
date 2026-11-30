@@ -1255,14 +1255,20 @@ EOF
 
 github_create_repo()
 {
-repo_name=$1
-test -z $repo_name && echo "Repo name required." 1>&2 && exit 1
+token="$(get_github_token)"
 
-curl -u 'nkh' https://api.github.com/user/repos -d "{\"name\":\"$repo_name\"}"
+repo_name=$1
+test -z $repo_name && echo "Repo name required." 1>&2 && return 1 
+
+curl \
+    -H "Authorization: Bearer $token" \
+    --json "{\"name\":\"$repo_name\"}" \
+    https://api.github.com/user/repos
+
 git init
 git remote add origin "https://github.com/nkh/$repo_name.git"
-git push --set-upstream origin master
-} 
+git push --set-upstream origin main
+}
 
 git_list_changes_by_author()
 {

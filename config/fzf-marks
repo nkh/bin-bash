@@ -22,3 +22,5 @@ lalala : /home/nadim/.local/share/worktrees/nkh/ftl/whimsical-falcon-reformat
 gitanime : /home/nadim/nadim/devel/repositories/gitanime
 ftl : /home/nadim/nadim/devel/repositories/ftl
 perl : /home/nadim/nadim/devel/repositories/perl_modules
+borrow : /home/nadim/nadim/devel/repositories/tmux-borrow
+tmux-bg : /home/nadim/nadim/devel/repositories/tmux-bg

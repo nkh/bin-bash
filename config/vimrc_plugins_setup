@@ -65,6 +65,7 @@ let g:fzf_mru_no_sort = 1
 
 " preview
 nnoremap <Leader>b         :FZFBLines<CR>
+nnoremap <Leader>l         :FZFLines<CR>
 nnoremap <Leader>f         :FZFRg<CR>
 nnoremap <Leader>q         :FZFQuickFix<CR>
 nnoremap <Leader>s         :GFiles?<CR>
@@ -87,7 +88,10 @@ nmap ga <Plug>(EasyAlign)
 xmap ga <Plug>(EasyAlign)
 
 " align markdown table
-nmap <Leader>at vip:EasyAlign *<Bar><CR>
+" nmap <Leader>aT vip:EasyAlign *<Bar><CR>
+nnoremap <Leader>at vip:!md-table-formatter --max-row-width 185<CR>
+xnoremap <Leader>at :!md-table-formatter --max-row-width 185<CR>
+
 "nmap <Leader>ap vip:EasyAlign 
 
 " === generic visual-confirm framework ===

@@ -3,6 +3,11 @@
 > custom git pages
 > 
 
+-worktree commands
+
+tui-worktree
+lazyworktree
+
 - checkout branch from other repo
 
 git remote add {{remote_name}} https://github.com/{{author}}/{{project}}

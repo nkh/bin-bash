@@ -70,7 +70,7 @@ alias bh=buildah
 
 alias bash_functions='declare -F'
 alias bash_function='declare -f'
-alias all_commands='compgen -c'
+alias all_commands='bash -c "compgen -c"'
 
 alias info=pinfo
 alias help='help -m'

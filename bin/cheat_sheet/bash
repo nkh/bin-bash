@@ -3,6 +3,24 @@
 > Bash
 > 
 
+- running bash interactively in a tmux popu with custom rcfile starting flyline
+tmux display-popup -EE -w 90% -h 90% "bash --rcfile ~/nadim/bin/flyline.bashrc -i"
+
+flyline.bashrc:
+source ~/.bashrc
+source ~/nadim/bin/bash/flyline_run
+fly
+
+flyline_run:
+fly() { enable flyline 2>/dev/null || enable -f /home/nadim/nadim/bin/libflyline.so  flyline ; }
+
+
+- doing a restic backup
+
+cd /mnt/
+sshfs nadim@nas:/home nas (password in pass)
+restic --from-repo ~/nadim/restic-repo/ copy -r /mnt/nas/restic-repo/ --verbose
+
 - maybe better tools
 procs
 procfd

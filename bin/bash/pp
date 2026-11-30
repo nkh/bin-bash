@@ -89,4 +89,127 @@ print "\n" if $nl ;
 #git log --pretty="%h %p" -n 1 $* | pp -nl '$1, "\tparent: $2\n\t\t" . join("\t\t", `git branch --contains $2`), "\tparent: $3\n\t\t" . join("\t\t", `git branch --contains $3`)'
 #}
 
+<< 'EOF'
+# pp
+
+`pp` is a lightweight command-line tool for evaluating Perl expressions on text streams and CLI arguments. It automatically splits inputs and populates standard regex capture variables (`$1`, `$2`, `$3`, ...) with each field, combining the brevity of `awk` with the full expressive power of Perl.
+
+---
+
+## Features
+
+- **Automatic Field Parsing**: Input lines are automatically split and mapped to `$1`, `$2`, `$3`, etc.
+- **STDIN and Argument Support**: Accepts input either piped through standard input or passed directly as command-line arguments.
+- **Dynamic Module Loading**: Quickly import CPAN modules using `-M<Module>`.
+- **Custom Delimiters**: Configurable field separator via `-F=<delimiter>`.
+- **Dynamic Flag & Variable Injection**: Arbitrary options like `-nl` or `-var=val` inject variables directly into the Perl scope.
+
+---
+
+## Installation
+
+1. Save the script as `pp` somewhere in your `$PATH` (e.g., `/usr/local/bin/pp` or `~/.local/bin/pp`):
+~~~bash
+chmod +x pp
+mv pp ~/.local/bin/
+~~~
+2. Ensure Perl 5+ is installed on your system.
+
+---
+
+## Usage
+
+~~~bash
+pp [options] '<perl_code>' [input ...]
+~~~
+
+> **Note:** Always wrap your Perl code in **single quotes** (`'...'`) in your shell to prevent bash/zsh from interpolating variables like `$1`, `$_`, or `@results`.
+
+---
+
+## Options & Flags
+
+Any argument prefixed with `-` or `--` is parsed as an option:
+
+| Option | Description |
+| :--- | :--- |
+| `-M<Module>` | Loads a Perl module before evaluation (e.g., `-MList::Util`). |
+| `-F=<regex>` | Specifies a custom field separator (defaults to `\s`). |
+| `-nl` | Appends a trailing newline to the final output. |
+| `-<var>=<val>` | Sets a variable `$<var>` to string value `"<val>"` inside the execution context. |
+| `-<flag>` | Sets variable `$<flag> = 1` inside the execution context. |
+
+---
+
+## How It Works
+
+1. **Option parsing**: CLI switches dynamically configure the runtime environment (setting variables and importing modules).
+2. **Field assignment**: 
+   - If an input line is provided via STDIN or as a single argument, it is split using the field separator (`-F`, defaults to `\s`).
+   - The fields are matched against a dynamic regex pattern so that Perl's capture buffers (`$1`, `$2`, `$3`, ...) are populated with field 1, field 2, field 3, etc.
+3. **Execution**: The provided code is evaluated via `eval`, and the resulting list/value is printed with newlines separating list elements.
+
+---
+
+## Examples
+
+### 1. Basic Field Extraction (like `awk`)
+Extract the first and third columns from a piped command:
+
+~~~bash
+echo "alice 42 admin" | pp '"User: $1, Role: $3"'
+# Output:
+# User: alice, Role: admin
+~~~
+
+### 2. Custom Delimiter (`-F`)
+Split `/etc/passwd` entries delimited by `:`:
+
+~~~bash
+echo "root:x:0:0:root:/root:/bin/bash" | pp -F=: '"User: $1 has shell $7"'
+# Output:
+# User: root has shell /bin/bash
+~~~
+
+### 3. Inline Command-Line Arguments
+Instead of piping, pass values directly as trailing arguments:
+
+~~~bash
+pp '"$2 is $1 years old"' 28 Sarah
+# Output:
+# Sarah is 28 years old
+~~~
+
+### 4. Importing Perl Modules (`-M`)
+Use standard Perl library functions easily:
+
+~~~bash
+echo "10 45 2 99 34" | pp -MList::Util 'List::Util::max($1, $2, $3, $4, $5)'
+# Output:
+# 99
+~~~
+
+### 5. Returning Lists
+If the evaluated expression returns a list or array, each element is printed on a separate line:
+
+~~~bash
+echo "foo bar baz" | pp '($3, $2, $1)'
+# Output:
+# baz
+# bar
+# foo
+~~~
+
+### 6. Adding a Trailing Newline (`-nl`)
+~~~bash
+echo "hello world" | pp -nl '"$1 $2"'
+~~~
+
+---
+
+## Caveats & Notes
+
+- **String Evaluation**: This tool relies on Perl's `eval` for dynamic flag injection and code execution. Only run expressions from trusted sources.
+- **Multiple Lines**: The script currently reads and processes the first line of `STDIN` (`$input[0] = <STDIN>`).
+EOF
 
